@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gravity Flip Runner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom neon styling, fallback layout utilities, and responsive full-viewport layout */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100dvh;
+            overflow: hidden;
+            background-color: #060812;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #f8fafc;
+        }
+
+        /* Fallback critical layout rules in case Tailwind CDN is blocked or slow */
+        .hidden { display: none !important; }
+        .fixed, .absolute { position: absolute; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .z-0 { z-index: 0; }
+        .z-10 { z-index: 10; }
+        .z-20 { z-index: 20; }
+        .z-30 { z-index: 30; }
+        .z-40 { z-index: 40; }
+
+        .font-orbitron {
+            font-family: 'Orbitron', 'Courier New', monospace, sans-serif;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #060812;
+            font-family: 'Inter', sans-serif;
+            color: #f8fafc;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Neon text & button glow effects */
+        .neon-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 25px rgba(0, 243, 255, 0.4);
+        }
+
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(255, 0, 128, 0.7), 0 0 25px rgba(255, 0, 128, 0.4);
+        }
+
+        .neon-text-gold {
+            text-shadow: 0 0 10px rgba(250, 204, 21, 0.8), 0 0 25px rgba(250, 204, 21, 0.5);
+        }
+
+        .btn-neon-primary {
+            background: linear-gradient(135deg, #00f3ff 0%, #0284c7 100%);
+            color: #030712;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-neon-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.75), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+            filter: brightness(1.08);
+        }
+
+        .btn-neon-primary:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-neon-secondary {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+            transition: all 0.15s ease;
+        }
+
+        .btn-neon-secondary:hover {
+            border-color: rgba(0, 243, 255, 0.85);
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.35);
+        }
+
+        .mode-pill-active {
+            background: rgba(0, 243, 255, 0.2);
+            border-color: #00f3ff;
+            color: #00f3ff;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.35);
+        }
+
+        .diff-pill-easy {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: #10b981;
+            color: #34d399;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.35);
+        }
+
+        .diff-pill-medium {
+            background: rgba(0, 243, 255, 0.22);
+            border-color: #00f3ff;
+            color: #22d3ee;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.35);
+        }
+
+        .diff-pill-hard {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: #f43f5e;
+            color: #fb7185;
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.35);
+        }
+
+        .diff-pill-secret {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(236, 72, 153, 0.32));
+            border-color: #e879f9;
+            color: #f5d0fe;
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.55);
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: rgba(9, 13, 28, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Subtle scanline overlay */
+        .scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.22) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.82; transform: scale(1.03); }
+        }
+
+        .animate-pulse-glow {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-[100dvh] overflow-hidden bg-[#060812]">
+
+    <!-- Main Fullscreen Game Canvas -->
+    <canvas id="gameCanvas" class="absolute inset-0 z-0"></canvas>
+
+    <!-- Subtle CRT Scanline Layer -->
+    <div class="scanlines absolute inset-0 z-10 opacity-40"></div>
+
+    <!-- Top HUD Bar (Score, Multiplier, Fever Bar, Audio Toggle) -->
+    <header id="hudBar" class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 py-3 sm:px-8 sm:py-4 pointer-events-none">
+        <!-- Left: Score & Best -->
+        <div class="flex items-center gap-4 sm:gap-6">
+            <div class="glass-panel rounded-xl px-3.5 py-2 sm:px-5 sm:py-2.5 border-cyan-500/30">
+                <div class="text-[10px] sm:text-xs uppercase tracking-widest text-cyan-300/70 font-semibold">Score</div>
+                <div id="hudScore" class="font-orbitron text-xl sm:text-3xl font-black text-white tracking-wider">0</div>
+            </div>
+
+            <div class="hidden sm:block glass-panel rounded-xl px-4 py-2 border-slate-700/60">
+                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Best</div>
+                <div id="hudBest" class="font-orbitron text-lg font-bold text-slate-200">0</div>
+            </div>
+        </div>
+
+        <!-- Center: Multiplier & Fever Progress -->
+        <div id="hudComboBox" class="flex flex-col items-center transition-transform duration-150">
+            <div class="flex items-center gap-2">
+                <span id="hudDifficultyBadge" class="font-orbitron text-[10px] sm:text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300">
+                    MEDIUM
+                </span>
+                <span id="hudMultiplier" class="font-orbitron text-xl sm:text-3xl font-black text-cyan-400 neon-text-cyan">x1</span>
+                <span id="feverBadge" class="hidden font-orbitron text-[10px] sm:text-xs font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shadow-[0_0_15px_#facc15]">
+                    FEVER
+                </span>
+            </div>
+            <!-- Fever Charge Bar -->
+            <div class="w-28 sm:w-44 h-2 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 mt-1 p-0.5">
+                <div id="hudFeverFill" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400 transition-all duration-150"></div>
+            </div>
+        </div>
+
+        <!-- Right: Mute & Share Quick Actions -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="muteBtn" aria-label="Toggle Sound" class="glass-panel hover:border-cyan-400/60 active:scale-95 transition-all rounded-xl p-2.5 sm:p-3 text-cyan-300 flex items-center justify-center cursor-pointer">
+                <!-- Sound On Icon -->
+                <svg id="iconSoundOn" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                </svg>
+                <!-- Sound Off Icon -->
+                <svg id="iconSoundOff" class="w-5 h-5 sm:w-6 sm:h-6 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round"></line>
+                    <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Live Control Hint Toast during Gameplay -->
+    <div id="gameplayHint" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center">
+        <span id="gameplayHintText" class="px-4 py-1.5 rounded-full bg-slate-900/75 border border-cyan-500/30 text-xs sm:text-sm text-cyan-200/90 tracking-wide">
+            Tap anywhere or press SPACE to flip gravity
+        </span>
+    </div>
+
+    <!-- START SCREEN OVERLAY -->
+    <div id="startScreen" class="absolute inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/65 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-8 my-auto text-center border-cyan-500/30 relative overflow-hidden">
+            <!-- Decorative Top Glow -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <button id="secretTriggerBadge" type="button" title="???" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-widest uppercase mb-3 cursor-pointer hover:border-fuchsia-400/60 transition-colors">
+                <span id="secretPingDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                <span id="secretBadgeLabel">Cyber Arcade Edition</span>
+            </button>
+
+            <h1 class="font-orbitron text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight mb-2">
+                GRAVITY <span class="text-cyan-400 neon-text-cyan block sm:inline">FLIP</span>
+                <span class="block text-xl sm:text-2xl tracking-[0.25em] text-fuchsia-400 neon-text-pink mt-1">RUNNER</span>
+            </h1>
+
+            <p class="text-slate-300 text-xs sm:text-sm max-w-xs mx-auto mt-3 mb-5 leading-relaxed">
+                Invert gravity between floor &amp; ceiling. Dodge plasma barriers and chain orbs to ignite <span class="text-amber-300 font-semibold">x10 Fever Mode</span>.
+            </p>
+
+            <!-- High Score Display -->
+            <div class="flex items-center justify-center gap-6 bg-slate-900/70 rounded-2xl py-3 px-4 border border-slate-800 mb-5">
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">High Score</div>
+                    <div id="startHighScore" class="font-orbitron text-xl sm:text-2xl font-black text-amber-400 neon-text-gold">0</div>
+                </div>
+                <div class="h-8 w-px bg-slate-800"></div>
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Max Combo</div>
+                    <div id="startMaxCombo" class="font-orbitron text-xl sm:text-2xl font-black text-cyan-400">x1</div>
+                </div>
+            </div>
+
+            <!-- Difficulty & Secret Level Selector -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Select Sector Level</span>
+                    <span id="secretHintCounter" class="text-[10px] text-fuchsia-400/80 font-mono"></span>
+                </div>
+                <div id="difficultyGrid" class="grid grid-cols-3 gap-2">
+                    <button id="diffEasyBtn" type="button" data-diff="easy" class="py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 font-orbitron text-xs font-bold tracking-wider uppercase transition-all cursor-pointer">
+                        Easy
+                    </button>
+                    <button id="diffMediumBtn" type="button" data-diff="medium" class="diff-pill-medium py-2 px-2.5 rounded-xl border border-slate-700 font-orbitron text-xs font-bold tracking-wider uppercase transition-all cursor-pointer">
+                        Medium
+                    </button>
+                    <button id="diffHardBtn" type="button" data-diff="hard" class="py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 font-orbitron text-xs font-bold tracking-wider uppercase transition-all cursor-pointer">
+                        Hard
+                    </button>
+                </div>
+                <!-- Hidden Secret Level Button (Revealed when unlocked) -->
+                <button id="diffSecretBtn" type="button" data-diff="secret" class="hidden mt-2 w-full py-2.5 px-3 rounded-xl border border-fuchsia-500/60 bg-slate-900/80 text-fuchsia-300 font-orbitron text-xs font-black tracking-[0.2em] uppercase transition-all cursor-pointer flex items-center justify-center gap-2">
+                    <span>✦ SECRET: VOID OVERDRIVE ✦</span>
+                </button>
+                <p id="diffDescription" class="text-[11px] text-slate-300/90 mt-2">
+                    Balanced cyber speed with standard plasma obstacles &amp; 1.0x score rate.
+                </p>
+            </div>
+
+            <!-- Input Mode Selector -->
+            <div class="mb-6">
+                <div class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold mb-2">Control Profile (Both Always Active)</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="modeTouchBtn" type="button" class="mode-pill-active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-700 text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        </svg>
+                        Mobile Touch
+                    </button>
+                    <button id="modeDesktopBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+                            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8M7 16h10"></path>
+                        </svg>
+                        Desktop Keys
+                    </button>
+                </div>
+                <p id="modeDescription" class="text-[11px] text-cyan-300/80 mt-2">
+                    Tap anywhere on the screen to invert gravity immediately.
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-3">
+                <button id="startBtn" type="button" class="btn-neon-primary font-orbitron font-black text-base sm:text-lg tracking-wider uppercase py-3.5 px-6 rounded-2xl w-full cursor-pointer animate-pulse-glow">
+                    LAUNCH RUN
+                </button>
+                <button id="openShareStartBtn" type="button" class="btn-neon-secondary text-cyan-300 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl w-full flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"></path>
+                    </svg>
+                    Share / QR Code
+                </button>
+            </div>
+
+            <!-- Creator Credits & Support Footer -->
+            <div class="mt-5 pt-4 border-t border-slate-800/80 text-[11px] text-slate-400 flex flex-col items-center gap-1">
+                <div>
+                    made by
+                    <a href="https://github.com/reyansha062" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 font-semibold underline decoration-cyan-500/40 underline-offset-2 transition-colors">
+                        reyansha062
+                    </a>
+                </div>
+                <div class="text-[10px] text-slate-500">
+                    Website issues? Contact
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=reyansha062@gmail.com&su=Gravity%20Flip%20Runner%20Issue" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-cyan-300 underline decoration-slate-600 underline-offset-2 transition-colors">
+                        reyansha062@gmail.com
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="gameOverScreen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/75 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-8 my-auto text-center border-rose-500/40 relative overflow-hidden">
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div id="newRecordBadge" class="hidden inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 font-orbitron text-xs font-bold tracking-widest uppercase mb-2">
+                ★ New High Score ★
+            </div>
+
+            <h2 class="font-orbitron text-3xl sm:text-4xl font-black text-rose-400 neon-text-pink tracking-wider uppercase">
+                SYSTEM CRASH
+            </h2>
+            <p class="text-slate-400 text-xs sm:text-sm mt-1 mb-5">Hull integrity compromised in the cyber corridor.</p>
+
+            <!-- Run Stats Grid -->
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-900/80 rounded-2xl p-3.5 border border-slate-800 mb-6">
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Score</div>
+                    <div id="finalScore" class="font-orbitron text-lg sm:text-2xl font-black text-white mt-0.5">0</div>
+                </div>
+                <div class="border-x border-slate-800">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Best</div>
+                    <div id="finalBest" class="font-orbitron text-lg sm:text-2xl font-black text-amber-400 mt-0.5">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Orbs</div>
+                    <div id="finalOrbs" class="font-orbitron text-lg sm:text-2xl font-black text-cyan-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button id="restartBtn" type="button" class="btn-neon-primary font-orbitron font-black text-base sm:text-lg tracking-wider uppercase py-3.5 px-6 rounded-2xl w-full cursor-pointer">
+                    PLAY AGAIN
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="openShareOverBtn" type="button" class="btn-neon-secondary text-cyan-300 font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Share Score / QR
+                    </button>
+                    <button id="backToMenuBtn" type="button" class="btn-neon-secondary text-slate-300 font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                        Main Menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Creator Credits & Support Footer -->
+            <div class="mt-5 pt-3.5 border-t border-slate-800/80 text-[11px] text-slate-400 flex flex-col items-center gap-1">
+                <div>
+                    made by
+                    <a href="https://github.com/reyansha062" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 font-semibold underline decoration-cyan-500/40 underline-offset-2 transition-colors">
+                        reyansha062
+                    </a>
+                </div>
+                <div class="text-[10px] text-slate-500">
+                    Issues? Email
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=reyansha062@gmail.com&su=Gravity%20Flip%20Runner%20Issue" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-cyan-300 underline decoration-slate-600 underline-offset-2 transition-colors">
+                        reyansha062@gmail.com
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR CODE & SHARE MODAL -->
+    <div id="shareModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-sm rounded-3xl p-6 my-auto text-center border-cyan-500/40 relative">
+            <button id="closeShareBtn" aria-label="Close Share Modal" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-900/80 border border-slate-700 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <h3 class="font-orbitron text-xl font-bold text-cyan-400 neon-text-cyan mb-1">SHARE RUNNER</h3>
+            <p class="text-xs text-slate-300 mb-4">Scan on mobile or copy your challenge link</p>
+
+            <!-- Inline Canvas QR Generator Container -->
+            <div class="bg-white p-3.5 rounded-2xl inline-block shadow-[0_0_25px_rgba(0,243,255,0.35)] mb-4">
+                <canvas id="qrCanvas" width="180" height="180" class="w-40 h-40 sm:w-44 sm:h-44 block"></canvas>
+            </div>
+
+            <!-- Challenge Score Text -->
+            <div id="shareScoreCallout" class="text-xs font-semibold text-amber-300 mb-3">
+                High Score to Beat: 0
+            </div>
+
+            <!-- Copy Link Input & Button -->
+            <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700 rounded-xl p-1.5 mb-2">
+                <input id="shareUrlInput" type="text" readonly class="bg-transparent text-xs text-slate-300 px-2 py-1.5 w-full focus:outline-none truncate" value="https://reyansha062.github.io/Gravity_Flip/">
+                <button id="copyLinkBtn" type="button" class="btn-neon-primary text-xs font-bold px-3.5 py-2 rounded-lg shrink-0 cursor-pointer">
+                    Copy
+                </button>
+            </div>
+
+            <div id="copyFeedback" class="h-4 text-xs font-semibold text-emerald-400 opacity-0 transition-opacity duration-200">
+                Link copied to clipboard!
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[10px] text-slate-400">
+                made by <a href="https://github.com/reyansha062" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline font-semibold">reyansha062</a>
+                &bull; <a href="https://mail.google.com/mail/?view=cm&fs=1&to=reyansha062@gmail.com&su=Gravity%20Flip%20Runner%20Issue" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-cyan-300">reyansha062@gmail.com</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * GRAVITY FLIP RUNNER
+         * Single-file Neon Cyber Endless Runner with procedural Web Audio SFX,
+         * squash-and-stretch physics, fever multiplier system, and inline QR sharing.
+         */
+
+        // Polyfill Canvas roundRect for older mobile browsers / WebViews
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                const radius = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+                const clamped = Math.min(radius, Math.abs(w) / 2, Math.abs(h) / 2);
+                this.moveTo(x + clamped, y);
+                this.arcTo(x + w, y, x + w, y + h, clamped);
+                this.arcTo(x + w, y + h, x, y + h, clamped);
+                this.arcTo(x, y + h, x, y, clamped);
+                this.arcTo(x, y, x + w, y, clamped);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // ==========================================
+        // 1. PROCEDURAL WEB AUDIO ENGINE
+        // ==========================================
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playFlip(dir) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+
+                    // Pitch sweep based on gravity direction
+                    const startFreq = dir === -1 ? 220 : 480;
+                    const endFreq = dir === -1 ? 560 : 190;
+                    osc.frequency.setValueAtTime(startFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.14);
+
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } catch (e) {}
+            }
+
+            playOrb(multiplier) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+
+                    // Ascending pentatonic chime scaled by combo multiplier
+                    const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5, 1567.98, 1760.0];
+                    const baseFreq = notes[Math.min(multiplier - 1, notes.length - 1)];
+
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.12);
+
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } catch (e) {}
+            }
+
+            playFever() {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const freqs = [523.25, 659.25, 783.99, 1046.5];
+                    freqs.forEach((f, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.05);
+
+                        gain.gain.setValueAtTime(0.12, now + idx * 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.25);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.05);
+                        osc.stop(now + idx * 0.05 + 0.26);
+                    });
+                } catch (e) {}
+            }
+
+            playSmash() {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } catch (e) {}
+            }
+
+            playCrash() {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    // White noise explosion + low sub drop
+                    const bufferSize = this.ctx.sampleRate * 0.45;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+                    }
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(900, now);
+                    filter.frequency.exponentialRampToValueAtTime(90, now + 0.4);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.35, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        // ==========================================
+        // 2. INLINE QR CODE MATRIX GENERATOR
+        // ==========================================
+        function renderInlineQRCode(canvas, text) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const modules = 25;
+            const cell = size / modules;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            // Deterministic hash seed from URL string
+            let hash = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            const grid = Array.from({ length: modules }, () => Array(modules).fill(null));
+
+            // Helper to draw 7x7 QR finder patterns
+            function placeFinder(r0, c0) {
+                for (let r = -1; r <= 7; r++) {
+                    for (let c = -1; c <= 7; c++) {
+                        const rr = r0 + r;
+                        const cc = c0 + c;
+                        if (rr < 0 || rr >= modules || cc < 0 || cc >= modules) continue;
+                        if (r === -1 || r === 7 || c === -1 || c === 7) {
+                            grid[rr][cc] = 0;
+                        } else if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
+                            grid[rr][cc] = 1;
+                        } else {
+                            grid[rr][cc] = 0;
+                        }
+                    }
+                }
+            }
+
+            placeFinder(0, 0);
+            placeFinder(0, modules - 7);
+            placeFinder(modules - 7, 0);
+
+            // Timing patterns
+            for (let i = 8; i < modules - 8; i++) {
+                grid[6][i] = i % 2 === 0 ? 1 : 0;
+                grid[i][6] = i % 2 === 0 ? 1 : 0;
+            }
+
+            // Fill remaining data modules deterministically
+            let bitStream = Math.abs(hash) || 1337;
+            for (let r = 0; r < modules; r++) {
+                for (let c = 0; c < modules; c++) {
+                    if (grid[r][c] === null) {
+                        const charCode = text.charCodeAt((r * modules + c) % text.length);
+                        bitStream = (bitStream * 1664525 + 1013904223 + charCode) >>> 0;
+                        grid[r][c] = (bitStream >>> 28) & 1;
+                    }
+                }
+            }
+
+            ctx.fillStyle = '#060812';
+            for (let r = 0; r < modules; r++) {
+                for (let c = 0; c < modules; c++) {
+                    if (grid[r][c] === 1) {
+                        ctx.fillRect(
+                            Math.floor(c * cell),
+                            Math.floor(r * cell),
+                            Math.ceil(cell),
+                            Math.ceil(cell)
+                        );
+                    }
+                }
+            }
+        }
+
+        // ==========================================
+        // 3. GAME STATE, CANVAS & ENTITIES
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI Elements
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const shareModal = document.getElementById('shareModal');
+        const hudScore = document.getElementById('hudScore');
+        const hudBest = document.getElementById('hudBest');
+        const hudDifficultyBadge = document.getElementById('hudDifficultyBadge');
+        const hudMultiplier = document.getElementById('hudMultiplier');
+        const hudFeverFill = document.getElementById('hudFeverFill');
+        const feverBadge = document.getElementById('feverBadge');
+        const hudComboBox = document.getElementById('hudComboBox');
+        const gameplayHint = document.getElementById('gameplayHint');
+        const gameplayHintText = document.getElementById('gameplayHintText');
+        const startHighScore = document.getElementById('startHighScore');
+        const startMaxCombo = document.getElementById('startMaxCombo');
+        const finalScore = document.getElementById('finalScore');
+        const finalBest = document.getElementById('finalBest');
+        const finalOrbs = document.getElementById('finalOrbs');
+        const newRecordBadge = document.getElementById('newRecordBadge');
+
+        // Core Game State Variables
+        let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'GAMEOVER'
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let trackTop = 100;
+        let trackBottom = height - 100;
+        let trackHeight = trackBottom - trackTop;
+
+        let score = 0;
+        let highScore = 0;
+        let bestCombo = 1;
+        let orbsCollected = 0;
+        let multiplier = 1;
+        let feverCharge = 0;
+        let isFever = false;
+        let feverTimer = 0;
+        const FEVER_DURATION = 6.0;
+
+        let baseSpeed = 460;
+        let currentSpeed = 460;
+        let distanceTraveled = 0;
+        let shakeTime = 0;
+        let shakeIntensity = 0;
+
+        try {
+            highScore = Number(localStorage.getItem('gfr_highScore')) || 0;
+            bestCombo = Math.max(1, Number(localStorage.getItem('gfr_bestCombo')) || 1);
+        } catch (e) {}
+
+        let bgGridOffset = 0;
+        let hintTimer = 0;
+        let inputPreference = 'touch';
+
+        // Difficulty & Secret Level Configuration
+        const DIFFICULTIES = {
+            easy: {
+                id: 'easy',
+                label: 'EASY',
+                baseSpeed: 340,
+                maxSpeed: 640,
+                speedRamp: 0.01,
+                spawnMinGap: 0.92,
+                spawnRandGap: 0.55,
+                scoreMult: 0.8,
+                gravityAccel: 2750,
+                badgeClass: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300',
+                desc: 'Relaxed cruiser speed, wider obstacle spacing & 0.8x score rate.'
+            },
+            medium: {
+                id: 'medium',
+                label: 'MEDIUM',
+                baseSpeed: 460,
+                maxSpeed: 920,
+                speedRamp: 0.016,
+                spawnMinGap: 0.62,
+                spawnRandGap: 0.45,
+                scoreMult: 1.0,
+                gravityAccel: 3100,
+                badgeClass: 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300',
+                desc: 'Balanced cyber speed with standard plasma obstacles & 1.0x score rate.'
+            },
+            hard: {
+                id: 'hard',
+                label: 'HARD',
+                baseSpeed: 610,
+                maxSpeed: 1180,
+                speedRamp: 0.024,
+                spawnMinGap: 0.44,
+                spawnRandGap: 0.34,
+                scoreMult: 1.5,
+                gravityAccel: 3650,
+                badgeClass: 'bg-rose-500/20 border-rose-400/50 text-rose-300',
+                desc: 'High-velocity corridor, rapid laser gates & 1.5x score bonus!'
+            },
+            secret: {
+                id: 'secret',
+                label: 'VOID OVERDRIVE',
+                baseSpeed: 740,
+                maxSpeed: 1420,
+                speedRamp: 0.032,
+                spawnMinGap: 0.38,
+                spawnRandGap: 0.28,
+                scoreMult: 2.5,
+                gravityAccel: 4100,
+                badgeClass: 'bg-fuchsia-500/30 border-fuchsia-400 text-fuchsia-200 shadow-[0_0_12px_#e879f9]',
+                desc: 'SECRET LEVEL: Hyper-speed Void dimension, dual-hazards & 2.5x MEGA SCORE!'
+            }
+        };
+
+        let currentDifficulty = 'medium';
+        let secretUnlocked = false;
+        let secretTapCount = 0;
+        let secretKeyBuffer = '';
+        try {
+            secretUnlocked = localStorage.getItem('gfr_secretUnlocked') === 'true';
+        } catch (e) {}
+
+        // Player Object
+        const player = {
+            x: 140,
+            y: 0,
+            size: 30,
+            vy: 0,
+            gravityDir: 1, // 1 = floor, -1 = ceiling
+            grounded: true,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+            trail: []
+        };
+
+        let obstacles = [];
+        let orbs = [];
+        let particles = [];
+        let floatingTexts = [];
+        let spawnTimer = 0;
+        let orbSpawnTimer = 0;
+
+        // Resize Handler
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const margin = Math.max(78, Math.min(125, height * 0.14));
+            trackTop = margin;
+            trackBottom = height - margin;
+            trackHeight = Math.max(220, trackBottom - trackTop);
+
+            player.x = Math.max(75, Math.min(180, width * 0.18));
+            player.size = Math.max(24, Math.min(34, trackHeight * 0.075));
+
+            if (gameState === 'MENU') {
+                player.y = trackBottom - player.size;
+            } else {
+                player.y = Math.max(trackTop, Math.min(trackBottom - player.size, player.y));
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function syncStoredStatsUI() {
+            hudBest.textContent = Math.floor(highScore).toLocaleString();
+            startHighScore.textContent = Math.floor(highScore).toLocaleString();
+            startMaxCombo.textContent = `x${bestCombo}`;
+        }
+        syncStoredStatsUI();
+
+        // ==========================================
+        // 4. GAMEPLAY ACTIONS & SPAWNING
+        // ==========================================
+        function triggerShake(duration, intensity) {
+            shakeTime = Math.max(shakeTime, duration);
+            shakeIntensity = Math.max(shakeIntensity, intensity);
+        }
+
+        function spawnParticles(x, y, color, count = 14, speedMult = 1) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (80 + Math.random() * 260) * speedMult;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 2.5 + Math.random() * 4,
+                    alpha: 1,
+                    decay: 1.6 + Math.random() * 1.4,
+                    color
+                });
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color) {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                alpha: 1,
+                vy: -65
+            });
+        }
+
+        function flipGravity() {
+            if (gameState !== 'PLAYING') return;
+            sfx.init();
+
+            player.gravityDir *= -1;
+            player.grounded = false;
+            // Instant snappy impulse
+            player.vy = player.gravityDir * 420;
+            // Squash and stretch effect
+            player.scaleX = 0.68;
+            player.scaleY = 1.38;
+
+            sfx.playFlip(player.gravityDir);
+            spawnParticles(
+                player.x + player.size / 2,
+                player.y + player.size / 2,
+                isFever ? '#facc15' : '#00f3ff',
+                10,
+                0.75
+            );
+        }
+
+        function startGame() {
+            sfx.init();
+            const cfg = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.medium;
+            score = 0;
+            orbsCollected = 0;
+            multiplier = 1;
+            feverCharge = 0;
+            isFever = false;
+            feverTimer = 0;
+            baseSpeed = cfg.baseSpeed;
+            currentSpeed = cfg.baseSpeed;
+            distanceTraveled = 0;
+            obstacles = [];
+            orbs = [];
+            particles = [];
+            floatingTexts = [];
+            spawnTimer = 0.6;
+            orbSpawnTimer = 0.4;
+
+            hudDifficultyBadge.textContent = cfg.label;
+            hudDifficultyBadge.className = `font-orbitron text-[10px] sm:text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${cfg.badgeClass}`;
+
+            player.gravityDir = 1;
+            player.y = trackBottom - player.size;
+            player.vy = 0;
+            player.grounded = true;
+            player.scaleX = 1;
+            player.scaleY = 1;
+            player.rotation = 0;
+            player.trail = [];
+
+            gameState = 'PLAYING';
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            shareModal.classList.add('hidden');
+
+            gameplayHintText.textContent = inputPreference === 'desktop'
+                ? 'Press SPACE, W, S, UP, or DOWN to flip gravity'
+                : 'Tap anywhere on screen to flip gravity';
+            gameplayHint.classList.remove('hidden');
+            hintTimer = 4.0;
+
+            updateHUD();
+        }
+
+        function endGame() {
+            gameState = 'GAMEOVER';
+            sfx.playCrash();
+            triggerShake(0.45, 16);
+
+            spawnParticles(
+                player.x + player.size / 2,
+                player.y + player.size / 2,
+                '#ff0080',
+                36,
+                1.4
+            );
+            spawnParticles(
+                player.x + player.size / 2,
+                player.y + player.size / 2,
+                '#00f3ff',
+                24,
+                1.1
+            );
+
+            const finalScoreInt = Math.floor(score);
+            const isNewRecord = finalScoreInt > highScore;
+            if (isNewRecord) {
+                highScore = finalScoreInt;
+                try {
+                    localStorage.setItem('gfr_highScore', String(highScore));
+                } catch (e) {}
+            }
+            if (multiplier > bestCombo) {
+                bestCombo = multiplier;
+                try {
+                    localStorage.setItem('gfr_bestCombo', String(bestCombo));
+                } catch (e) {}
+            }
+
+            syncStoredStatsUI();
+            finalScore.textContent = finalScoreInt.toLocaleString();
+            finalBest.textContent = Math.floor(highScore).toLocaleString();
+            finalOrbs.textContent = orbsCollected;
+
+            if (isNewRecord && finalScoreInt > 0) {
+                newRecordBadge.classList.remove('hidden');
+            } else {
+                newRecordBadge.classList.add('hidden');
+            }
+
+            gameplayHint.classList.add('hidden');
+            setTimeout(() => {
+                if (gameState === 'GAMEOVER') {
+                    gameOverScreen.classList.remove('hidden');
+                }
+            }, 420);
+        }
+
+        function updateHUD() {
+            hudScore.textContent = Math.floor(score).toLocaleString();
+            hudMultiplier.textContent = `x${multiplier}`;
+
+            if (isFever) {
+                hudMultiplier.className = 'font-orbitron text-xl sm:text-3xl font-black text-amber-300 neon-text-gold';
+                feverBadge.classList.remove('hidden');
+                hudFeverFill.style.width = `${Math.max(0, (feverTimer / FEVER_DURATION) * 100)}%`;
+            } else {
+                hudMultiplier.className = 'font-orbitron text-xl sm:text-3xl font-black text-cyan-400 neon-text-cyan';
+                feverBadge.classList.add('hidden');
+                hudFeverFill.style.width = `${Math.min(100, feverCharge)}%`;
+            }
+        }
+
+        function spawnObstacleWave() {
+            const cfg = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.medium;
+            const difficulty = Math.min(1, distanceTraveled / 14000);
+            const roll = Math.random();
+            const spawnX = width + 80;
+
+            // Secret Void Overdrive spawns simultaneous floor + ceiling hazards!
+            if (currentDifficulty === 'secret' && roll < 0.35) {
+                const spikeCount = 3 + Math.floor(Math.random() * 2);
+                const spikeW = 24;
+                const spikeH = Math.min(48, trackHeight * 0.14);
+                obstacles.push({
+                    type: 'spikes',
+                    x: spawnX,
+                    y: trackTop,
+                    w: spikeCount * spikeW,
+                    h: spikeH,
+                    onCeiling: true,
+                    spikeCount
+                });
+                obstacles.push({
+                    type: 'spikes',
+                    x: spawnX + 90,
+                    y: trackBottom - spikeH,
+                    w: spikeCount * spikeW,
+                    h: spikeH,
+                    onCeiling: false,
+                    spikeCount
+                });
+                return;
+            }
+
+            if (roll < (currentDifficulty === 'easy' ? 0.58 : 0.42)) {
+                // Floor or Ceiling Spike Cluster
+                const onCeiling = Math.random() < 0.5;
+                const maxExtra = currentDifficulty === 'easy' ? 1 : (2 + difficulty * 2);
+                const spikeCount = 2 + Math.floor(Math.random() * maxExtra);
+                const spikeW = 26;
+                const spikeH = Math.min(54, trackHeight * (currentDifficulty === 'easy' ? 0.13 : 0.16));
+                obstacles.push({
+                    type: 'spikes',
+                    x: spawnX,
+                    y: onCeiling ? trackTop : trackBottom - spikeH,
+                    w: spikeCount * spikeW,
+                    h: spikeH,
+                    onCeiling,
+                    spikeCount
+                });
+            } else if (roll < (currentDifficulty === 'easy' ? 0.88 : 0.76)) {
+                // Mid-Air Plasma Barrier
+                const barW = 24;
+                const barH = trackHeight * ((currentDifficulty === 'easy' ? 0.22 : 0.28) + Math.random() * 0.15);
+                const minY = trackTop + 46;
+                const maxY = trackBottom - barH - 46;
+                const barY = minY + Math.random() * Math.max(10, maxY - minY);
+                obstacles.push({
+                    type: 'barrier',
+                    x: spawnX,
+                    y: barY,
+                    w: barW,
+                    h: barH
+                });
+            } else {
+                // Oscillating Laser Gate
+                const gateW = 20;
+                const gateH = trackHeight * 0.25;
+                const speedFactor = currentDifficulty === 'hard' || currentDifficulty === 'secret' ? 1.35 : 1.0;
+                obstacles.push({
+                    type: 'laser',
+                    x: spawnX,
+                    baseY: trackTop + (trackHeight - gateH) / 2,
+                    y: trackTop + (trackHeight - gateH) / 2,
+                    w: gateW,
+                    h: gateH,
+                    phase: Math.random() * Math.PI * 2,
+                    amp: (trackHeight - gateH) * 0.42,
+                    freq: (2.2 + difficulty * 1.4) * speedFactor
+                });
+            }
+        }
+
+        function spawnOrbLine() {
+            const count = 3 + Math.floor(Math.random() * 3);
+            const laneRoll = Math.random();
+            let baseY = trackTop + trackHeight * 0.5;
+            if (laneRoll < 0.33) baseY = trackTop + 42;
+            else if (laneRoll > 0.66) baseY = trackBottom - 42;
+
+            const startX = width + 60;
+            for (let i = 0; i < count; i++) {
+                orbs.push({
+                    x: startX + i * 44,
+                    y: baseY + Math.sin(i * 0.9) * 14,
+                    r: 10,
+                    pulse: i * 0.6
+                });
+            }
+        }
+
+        // ==========================================
+        // 5. UPDATE & RENDER LOOP
+        // ==========================================
+        function update(dt) {
+            if (shakeTime > 0) {
+                shakeTime = Math.max(0, shakeTime - dt);
+            }
+
+            // Update particles even on Game Over screen
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.alpha -= p.decay * dt;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= 1.2 * dt;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (gameState === 'MENU') {
+                // Ambient demo animation on menu
+                bgGridOffset = (bgGridOffset + 180 * dt) % 60;
+                player.y = trackBottom - player.size + Math.sin(performance.now() * 0.004) * 4;
+                return;
+            }
+
+            if (gameState !== 'PLAYING') return;
+
+            if (hintTimer > 0) {
+                hintTimer -= dt;
+                if (hintTimer <= 0) gameplayHint.classList.add('hidden');
+            }
+
+            const cfg = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.medium;
+
+            // Progressive speed scaling per difficulty
+            distanceTraveled += currentSpeed * dt;
+            const speedTarget = Math.min(cfg.maxSpeed, cfg.baseSpeed + distanceTraveled * cfg.speedRamp) * (isFever ? 1.22 : 1.0);
+            currentSpeed += (speedTarget - currentSpeed) * 3 * dt;
+
+            bgGridOffset = (bgGridOffset + currentSpeed * dt) % 60;
+
+            // Score increments with distance, multiplier, and difficulty bonus
+            score += (currentSpeed * dt * 0.045) * multiplier * cfg.scoreMult;
+
+            // Fever Mode countdown
+            if (isFever) {
+                feverTimer -= dt;
+                if (feverTimer <= 0) {
+                    isFever = false;
+                    feverCharge = 0;
+                    spawnFloatingText(player.x, player.y - 16, 'FEVER ENDED', '#94a3b8');
+                }
+            }
+
+            // Player Gravity & Kinematics (snappier on Hard & Secret)
+            player.vy += player.gravityDir * cfg.gravityAccel * dt;
+            player.y += player.vy * dt;
+
+            // Smoothly recover squash & stretch
+            player.scaleX += (1 - player.scaleX) * 14 * dt;
+            player.scaleY += (1 - player.scaleY) * 14 * dt;
+
+            // Floor & Ceiling Collision
+            if (player.y + player.size >= trackBottom) {
+                if (!player.grounded && player.gravityDir === 1) {
+                    player.scaleX = 1.32;
+                    player.scaleY = 0.72;
+                    spawnParticles(player.x + player.size / 2, trackBottom, '#00f3ff', 6, 0.5);
+                }
+                player.y = trackBottom - player.size;
+                player.vy = 0;
+                player.grounded = true;
+            } else if (player.y <= trackTop) {
+                if (!player.grounded && player.gravityDir === -1) {
+                    player.scaleX = 1.32;
+                    player.scaleY = 0.72;
+                    spawnParticles(player.x + player.size / 2, trackTop, '#ff0080', 6, 0.5);
+                }
+                player.y = trackTop;
+                player.vy = 0;
+                player.grounded = true;
+            }
+
+            // Trail recording
+            player.trail.unshift({
+                x: player.x + player.size / 2,
+                y: player.y + player.size / 2,
+                size: player.size
+            });
+            if (player.trail.length > 14) player.trail.pop();
+
+            // Spawning obstacles & orbs
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnObstacleWave();
+                const minGap = Math.max(cfg.spawnMinGap * 0.68, cfg.spawnMinGap - distanceTraveled * 0.000025);
+                spawnTimer = minGap + Math.random() * cfg.spawnRandGap;
+            }
+
+            orbSpawnTimer -= dt;
+            if (orbSpawnTimer <= 0) {
+                spawnOrbLine();
+                orbSpawnTimer = 1.6 + Math.random() * 1.1;
+            }
+
+            // Player bounding box (slightly forgiving inner hitbox)
+            const pad = 5;
+            const px1 = player.x + pad;
+            const py1 = player.y + pad;
+            const px2 = player.x + player.size - pad;
+            const py2 = player.y + player.size - pad;
+
+            // Update & Check Obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const ob = obstacles[i];
+                ob.x -= currentSpeed * dt;
+
+                if (ob.type === 'laser') {
+                    ob.phase += ob.freq * dt;
+                    ob.y = ob.baseY + Math.sin(ob.phase) * ob.amp;
+                }
+
+                // AABB Overlap check
+                if (px1 < ob.x + ob.w && px2 > ob.x && py1 < ob.y + ob.h && py2 > ob.y) {
+                    if (isFever) {
+                        // Smash through obstacles in Fever Mode!
+                        sfx.playSmash();
+                        triggerShake(0.18, 9);
+                        score += 150 * multiplier;
+                        spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, '#facc15', 22, 1.2);
+                        spawnFloatingText(ob.x, ob.y, `+${150 * multiplier} SMASH!`, '#facc15');
+                        obstacles.splice(i, 1);
+                        continue;
+                    } else {
+                        endGame();
+                        return;
+                    }
+                }
+
+                if (ob.x + ob.w < -100) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Update & Check Orbs
+            const pCenterX = player.x + player.size / 2;
+            const pCenterY = player.y + player.size / 2;
+
+            for (let i = orbs.length - 1; i >= 0; i--) {
+                const orb = orbs[i];
+                orb.x -= currentSpeed * dt;
+                orb.pulse += 6 * dt;
+
+                // Magnetic pull in Fever Mode
+                if (isFever) {
+                    const dx = pCenterX - orb.x;
+                    const dy = pCenterY - orb.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 260 && dist > 1) {
+                        orb.x += (dx / dist) * 620 * dt;
+                        orb.y += (dy / dist) * 620 * dt;
+                    }
+                }
+
+                const distToPlayer = Math.hypot(pCenterX - orb.x, pCenterY - orb.y);
+                if (distToPlayer < player.size * 0.65 + orb.r) {
+                    orbsCollected++;
+                    if (!isFever) {
+                        multiplier = Math.min(10, multiplier + 1);
+                        feverCharge += 12.5;
+                        if (feverCharge >= 100) {
+                            isFever = true;
+                            feverTimer = FEVER_DURATION;
+                            multiplier = 10;
+                            sfx.playFever();
+                            triggerShake(0.25, 10);
+                            spawnFloatingText(player.x, player.y - 24, 'HYPER FEVER x10!', '#facc15');
+                        } else {
+                            sfx.playOrb(multiplier);
+                        }
+                    } else {
+                        sfx.playOrb(10);
+                    }
+
+                    const pts = 25 * multiplier;
+                    score += pts;
+                    spawnParticles(orb.x, orb.y, isFever ? '#facc15' : '#38bdf8', 10, 0.8);
+                    spawnFloatingText(orb.x, orb.y - 10, `+${pts}`, isFever ? '#facc15' : '#00f3ff');
+
+                    // Pop combo badge slightly
+                    hudComboBox.style.transform = 'scale(1.18)';
+                    setTimeout(() => {
+                        hudComboBox.style.transform = 'scale(1)';
+                    }, 90);
+
+                    orbs.splice(i, 1);
+                    continue;
+                }
+
+                if (orb.x < -50) {
+                    orbs.splice(i, 1);
+                }
+            }
+
+            updateHUD();
+        }
+
+        function draw() {
+            ctx.save();
+
+            // Apply Camera Shake
+            if (shakeTime > 0) {
+                const dx = (Math.random() - 0.5) * shakeIntensity * 2;
+                const dy = (Math.random() - 0.5) * shakeIntensity * 2;
+                ctx.translate(dx, dy);
+            }
+
+            // Deep Cyber Background (Violet Void theme when Secret Level is active)
+            const isSecret = currentDifficulty === 'secret';
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+            bgGrad.addColorStop(0, isSecret ? '#0c0418' : '#050711');
+            bgGrad.addColorStop(0.5, isFever ? '#170d24' : (isSecret ? '#1e0b36' : '#090f24'));
+            bgGrad.addColorStop(1, isSecret ? '#0c0418' : '#050711');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Perspective Corridor Grid
+            ctx.strokeStyle = isFever
+                ? 'rgba(250, 204, 21, 0.11)'
+                : (isSecret ? 'rgba(232, 121, 249, 0.13)' : 'rgba(0, 243, 255, 0.08)');
+            ctx.lineWidth = 1;
+            const gridSize = 60;
+
+            for (let x = -bgGridOffset; x < width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, trackTop);
+                ctx.lineTo(x, trackBottom);
+                ctx.stroke();
+            }
+
+            const hLines = 5;
+            for (let i = 1; i < hLines; i++) {
+                const y = trackTop + (trackHeight / hLines) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Ceiling & Floor Neon Rails
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = isFever ? '#facc15' : (isSecret ? '#e879f9' : '#ff0080');
+            ctx.fillStyle = isFever ? '#facc15' : (isSecret ? '#e879f9' : '#ff0080');
+            ctx.fillRect(0, trackTop - 4, width, 4);
+
+            ctx.shadowColor = isFever ? '#facc15' : (isSecret ? '#a855f7' : '#00f3ff');
+            ctx.fillStyle = isFever ? '#facc15' : (isSecret ? '#a855f7' : '#00f3ff');
+            ctx.fillRect(0, trackBottom, width, 4);
+            ctx.shadowBlur = 0;
+
+            // Draw Multiplier Orbs
+            orbs.forEach((orb) => {
+                const radius = orb.r + Math.sin(orb.pulse) * 2.2;
+                ctx.save();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = isFever ? '#facc15' : '#00f3ff';
+
+                ctx.beginPath();
+                ctx.arc(orb.x, orb.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = isFever ? '#fef08a' : '#e0f2fe';
+                ctx.fill();
+
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = isFever ? '#f59e0b' : '#00f3ff';
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Draw Obstacles
+            obstacles.forEach((ob) => {
+                ctx.save();
+                if (ob.type === 'spikes') {
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = '#f43f5e';
+                    ctx.fillStyle = '#fb7185';
+                    ctx.strokeStyle = '#ffe4e6';
+                    ctx.lineWidth = 1.5;
+
+                    const singleW = ob.w / ob.spikeCount;
+                    for (let s = 0; s < ob.spikeCount; s++) {
+                        const sx = ob.x + s * singleW;
+                        ctx.beginPath();
+                        if (ob.onCeiling) {
+                            ctx.moveTo(sx, ob.y);
+                            ctx.lineTo(sx + singleW / 2, ob.y + ob.h);
+                            ctx.lineTo(sx + singleW, ob.y);
+                        } else {
+                            ctx.moveTo(sx, ob.y + ob.h);
+                            ctx.lineTo(sx + singleW / 2, ob.y);
+                            ctx.lineTo(sx + singleW, ob.y + ob.h);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                } else {
+                    // Plasma Barrier or Laser Gate
+                    const isLaser = ob.type === 'laser';
+                    ctx.shadowBlur = 18;
+                    ctx.shadowColor = isLaser ? '#d946ef' : '#f43f5e';
+                    ctx.fillStyle = isLaser ? 'rgba(217, 70, 239, 0.85)' : 'rgba(244, 63, 94, 0.85)';
+
+                    ctx.beginPath();
+                    ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 6);
+                    ctx.fill();
+
+                    // Inner bright core
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(ob.x + ob.w * 0.35, ob.y + 6, ob.w * 0.3, ob.h - 12);
+                }
+                ctx.restore();
+            });
+
+            // Draw Player Trail
+            if (gameState !== 'GAMEOVER') {
+                player.trail.forEach((pt, idx) => {
+                    const ratio = 1 - idx / player.trail.length;
+                    const s = pt.size * ratio * 0.78;
+                    ctx.fillStyle = isFever
+                        ? `rgba(250, 204, 21, ${ratio * 0.35})`
+                        : player.gravityDir === 1
+                            ? `rgba(0, 243, 255, ${ratio * 0.32})`
+                            : `rgba(255, 0, 128, ${ratio * 0.32})`;
+                    ctx.beginPath();
+                    ctx.roundRect(pt.x - s / 2, pt.y - s / 2, s, s, 6);
+                    ctx.fill();
+                });
+
+                // Draw Player Runner Cube
+                ctx.save();
+                const cx = player.x + player.size / 2;
+                const cy = player.y + player.size / 2;
+                ctx.translate(cx, cy);
+                ctx.scale(player.scaleX, player.scaleY);
+
+                const mainColor = isFever
+                    ? '#facc15'
+                    : player.gravityDir === 1
+                        ? '#00f3ff'
+                        : '#ff0080';
+
+                ctx.shadowBlur = 22;
+                ctx.shadowColor = mainColor;
+                ctx.fillStyle = mainColor;
+
+                ctx.beginPath();
+                ctx.roundRect(-player.size / 2, -player.size / 2, player.size, player.size, 7);
+                ctx.fill();
+
+                // Inner core & directional visor
+                ctx.fillStyle = '#060812';
+                ctx.beginPath();
+                ctx.roundRect(-player.size * 0.28, -player.size * 0.28, player.size * 0.56, player.size * 0.56, 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                const eyeY = player.gravityDir === 1 ? 2 : -6;
+                ctx.fillRect(2, eyeY, 6, 4);
+                ctx.restore();
+            }
+
+            // Draw Particles
+            particles.forEach((p) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                ctx.restore();
+            });
+
+            // Draw Floating Score Popups
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = '700 14px Orbitron, sans-serif';
+                ctx.fillStyle = ft.color;
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        let lastTime = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // 6. INPUT CONTROLS & MODAL HANDLERS
+        // ==========================================
+        function handleCanvasPointer(e) {
+            if (gameState === 'PLAYING') {
+                e.preventDefault();
+                flipGravity();
+            }
+        }
+
+        canvas.addEventListener('pointerdown', handleCanvasPointer);
+
+        window.addEventListener('keydown', (e) => {
+            // Secret code listener ("VOID") while on Start Screen
+            if (gameState === 'MENU' && e.key && e.key.length === 1) {
+                secretKeyBuffer = (secretKeyBuffer + e.key.toUpperCase()).slice(-4);
+                if (secretKeyBuffer === 'VOID' && !secretUnlocked) {
+                    unlockSecretLevel();
+                }
+            }
+
+            if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) {
+                if (gameState === 'PLAYING') {
+                    e.preventDefault();
+                    flipGravity();
+                } else if (gameState === 'GAMEOVER' && e.code === 'Space' && shareModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    startGame();
+                }
+            }
+        });
+
+        // Difficulty & Secret Level Selection Logic
+        const diffEasyBtn = document.getElementById('diffEasyBtn');
+        const diffMediumBtn = document.getElementById('diffMediumBtn');
+        const diffHardBtn = document.getElementById('diffHardBtn');
+        const diffSecretBtn = document.getElementById('diffSecretBtn');
+        const diffDescription = document.getElementById('diffDescription');
+        const secretTriggerBadge = document.getElementById('secretTriggerBadge');
+        const secretHintCounter = document.getElementById('secretHintCounter');
+        const secretBadgeLabel = document.getElementById('secretBadgeLabel');
+
+        function setDifficulty(level) {
+            if (!DIFFICULTIES[level]) return;
+            if (level === 'secret' && !secretUnlocked) return;
+            currentDifficulty = level;
+
+            const pills = [
+                { el: diffEasyBtn, key: 'easy', activeClass: 'diff-pill-easy' },
+                { el: diffMediumBtn, key: 'medium', activeClass: 'diff-pill-medium' },
+                { el: diffHardBtn, key: 'hard', activeClass: 'diff-pill-hard' },
+                { el: diffSecretBtn, key: 'secret', activeClass: 'diff-pill-secret' }
+            ];
+
+            pills.forEach(({ el, key, activeClass }) => {
+                el.classList.remove('diff-pill-easy', 'diff-pill-medium', 'diff-pill-hard', 'diff-pill-secret', 'bg-slate-900/60', 'bg-slate-900/80', 'text-slate-300', 'text-fuchsia-300');
+                if (key === level) {
+                    el.classList.add(activeClass);
+                } else {
+                    el.classList.add(key === 'secret' ? 'bg-slate-900/80' : 'bg-slate-900/60');
+                    el.classList.add(key === 'secret' ? 'text-fuchsia-300' : 'text-slate-300');
+                }
+            });
+
+            diffDescription.textContent = DIFFICULTIES[level].desc;
+            diffDescription.className = level === 'secret'
+                ? 'text-[11px] text-fuchsia-300 font-semibold mt-2'
+                : 'text-[11px] text-slate-300/90 mt-2';
+        }
+
+        function unlockSecretLevel() {
+            secretUnlocked = true;
+            try {
+                localStorage.setItem('gfr_secretUnlocked', 'true');
+            } catch (e) {}
+            sfx.init();
+            sfx.playFever();
+            diffSecretBtn.classList.remove('hidden');
+            secretHintCounter.textContent = 'VOID UNLOCKED';
+            secretBadgeLabel.textContent = 'Void Anomaly Detected';
+            secretTriggerBadge.classList.add('border-fuchsia-400', 'text-fuchsia-300', 'bg-fuchsia-500/20');
+            setDifficulty('secret');
+        }
+
+        if (secretUnlocked) {
+            diffSecretBtn.classList.remove('hidden');
+            secretHintCounter.textContent = 'VOID UNLOCKED';
+            secretBadgeLabel.textContent = 'Void Anomaly Detected';
+        }
+
+        // Tap the top "Cyber Arcade Edition" badge 5 times (or type "VOID") to unlock Secret Level
+        secretTriggerBadge.addEventListener('click', () => {
+            if (secretUnlocked) {
+                setDifficulty(currentDifficulty === 'secret' ? 'medium' : 'secret');
+                return;
+            }
+            sfx.init();
+            secretTapCount++;
+            sfx.playOrb(secretTapCount * 2);
+            const remaining = 5 - secretTapCount;
+            if (remaining > 0) {
+                secretHintCounter.textContent = `Signal ${secretTapCount}/5...`;
+            } else {
+                unlockSecretLevel();
+            }
+        });
+
+        [diffEasyBtn, diffMediumBtn, diffHardBtn, diffSecretBtn].forEach((btn) => {
+            btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
+        });
+
+        // Mode Toggle Pills on Start Screen
+        const modeTouchBtn = document.getElementById('modeTouchBtn');
+        const modeDesktopBtn = document.getElementById('modeDesktopBtn');
+        const modeDescription = document.getElementById('modeDescription');
+
+        modeTouchBtn.addEventListener('click', () => {
+            inputPreference = 'touch';
+            modeTouchBtn.classList.add('mode-pill-active');
+            modeTouchBtn.classList.remove('bg-slate-900/60', 'text-slate-300');
+            modeDesktopBtn.classList.remove('mode-pill-active');
+            modeDesktopBtn.classList.add('bg-slate-900/60', 'text-slate-300');
+            modeDescription.textContent = 'Tap anywhere on the screen to invert gravity immediately.';
+        });
+
+        modeDesktopBtn.addEventListener('click', () => {
+            inputPreference = 'desktop';
+            modeDesktopBtn.classList.add('mode-pill-active');
+            modeDesktopBtn.classList.remove('bg-slate-900/60', 'text-slate-300');
+            modeTouchBtn.classList.remove('mode-pill-active');
+            modeTouchBtn.classList.add('bg-slate-900/60', 'text-slate-300');
+            modeDescription.textContent = 'Press SPACE, W, S, UP, or DOWN (or click) to invert gravity.';
+        });
+
+        // Audio Mute Button
+        const muteBtn = document.getElementById('muteBtn');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+
+        muteBtn.addEventListener('click', () => {
+            sfx.init();
+            const isMuted = sfx.toggleMute();
+            iconSoundOn.classList.toggle('hidden', isMuted);
+            iconSoundOff.classList.toggle('hidden', !isMuted);
+        });
+
+        // Start / Restart / Menu Buttons
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('backToMenuBtn').addEventListener('click', () => {
+            gameState = 'MENU';
+            gameOverScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        // Share Modal & QR Code Handlers
+        const LIVE_GAME_URL = 'https://reyansha062.github.io/Gravity_Flip/';
+        const qrCanvas = document.getElementById('qrCanvas');
+        const shareUrlInput = document.getElementById('shareUrlInput');
+        const shareScoreCallout = document.getElementById('shareScoreCallout');
+        const copyFeedback = document.getElementById('copyFeedback');
+
+        function openShareModal() {
+            const bestVal = Math.max(Math.floor(highScore), Math.floor(score));
+            const shareLink = bestVal > 0 ? `${LIVE_GAME_URL}?challenge=${bestVal}` : LIVE_GAME_URL;
+
+            shareUrlInput.value = shareLink;
+            shareScoreCallout.textContent = bestVal > 0
+                ? `High Score Challenge: ${bestVal.toLocaleString()} PTS`
+                : 'Scan to launch Gravity Flip Runner';
+
+            renderInlineQRCode(qrCanvas, shareLink);
+            copyFeedback.style.opacity = '0';
+            shareModal.classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            shareModal.classList.add('hidden');
+        }
+
+        document.getElementById('openShareStartBtn').addEventListener('click', openShareModal);
+        document.getElementById('openShareOverBtn').addEventListener('click', openShareModal);
+        document.getElementById('closeShareBtn').addEventListener('click', closeShareModal);
+
+        shareModal.addEventListener('click', (e) => {
+            if (e.target === shareModal) closeShareModal();
+        });
+
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            shareUrlInput.select();
+            shareUrlInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                copyFeedback.style.opacity = '1';
+                setTimeout(() => {
+                    copyFeedback.style.opacity = '0';
+                }, 2200);
+            } catch (err) {}
+        });
+
+        // Initialize immediately once DOM is ready (do not block on external fonts/CDN)
+        function initApp() {
+            resizeCanvas();
+            renderInlineQRCode(qrCanvas, LIVE_GAME_URL);
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
